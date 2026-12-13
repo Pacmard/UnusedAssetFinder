@@ -14,6 +14,8 @@
 > - **Your files are not deleted outright.** By default, what you remove is moved to a backup
 >   folder next to `Assets` and can be put back from the *Backups…* menu; the two reports change
 >   nothing. Still, use it at your own risk and keep a backup of your project.
+> - **It is free and will stay free.** The author will never charge money for this tool, and the
+>   license keeps anyone else from closing it up and selling it: see [License](#license).
 > - This notice is at the top on purpose: if you avoid AI-made projects, this is the place to
 >   decide that this one is not for you.
 
@@ -177,6 +179,15 @@ version 3 of the License, or (at your option) any later version.
 
 In short: you may use, change and share it, but whoever distributes it or a version based on
 it — for free or for money — has to pass on the complete source code under this same license.
+
+**Why the GPL and not a public-domain license such as the Unlicense.** A public-domain license
+would let anyone take this code, close the source and sell the result as their own product.
+The GPL rules that out: every fork that gets published has to stay open source under the same
+terms, so whatever is built on this tool remains available to everyone.
+
+**The author will never charge money for this tool.** It is free here and will stay free. If
+you see it being sold somewhere, that is not the author — and the seller still owes you the
+full source code under the GPL.
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
 without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See
