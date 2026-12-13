@@ -1,0 +1,6 @@
+# Left out of the release zip that VRChat Creator Companion installs (git archive).
+/.github          export-ignore
+/.gitattributes   export-ignore
+/.gitignore       export-ignore
+/Tests            export-ignore
+/Tests.meta       export-ignore

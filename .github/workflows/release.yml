@@ -1,0 +1,54 @@
+# Publishes the version written in package.json: builds the package zip, creates a GitHub
+# release named after the version, then rebuilds the VPM listing that VRChat Creator
+# Companion reads.
+#
+# To release: raise "version" in package.json, push, then run this workflow by hand
+# (Actions -> Release -> Run workflow).
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read package name and version
+        id: package
+        run: |
+          echo "name=$(jq -r .name package.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Stop if this version is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            echo "::error::Release $VERSION already exists. Raise \"version\" in package.json first."
+            exit 1
+          fi
+
+      # .gitattributes keeps tests and repository files out of the zip.
+      - name: Build the package zip
+        env:
+          ZIP: ${{ steps.package.outputs.name }}-${{ steps.package.outputs.version }}.zip
+        run: git archive --format=zip --output "$ZIP" HEAD
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.package.outputs.version }}
+          ZIP: ${{ steps.package.outputs.name }}-${{ steps.package.outputs.version }}.zip
+        run: gh release create "$VERSION" "$ZIP" package.json --title "$VERSION" --generate-notes --target "$GITHUB_SHA"
+
+  listing:
+    needs: release
+    uses: ./.github/workflows/listing.yml

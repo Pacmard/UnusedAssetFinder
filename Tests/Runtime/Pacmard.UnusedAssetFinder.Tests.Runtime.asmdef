@@ -1,0 +1,14 @@
+{
+    "name": "Pacmard.UnusedAssetFinder.Tests.Runtime",
+    "rootNamespace": "Pacmard.UnusedAssetFinder.Tests",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
