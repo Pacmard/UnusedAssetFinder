@@ -3,7 +3,7 @@
 > [!WARNING]
 > **This project was written with very heavy AI assistance** (Claude). The author
 > does not vouch for the quality of the code and made the tool purely for their own needs, so
-> support is not guaranteed: issues and pull requests may go unanswered.
+> support is not guaranteed.
 >
 > - **AI wrote code and text, nothing else.** There are no models, textures, images or any
 >   other generated assets in this project.
@@ -18,6 +18,12 @@
 >   license keeps anyone else from closing it up and selling it: see [License](#license).
 > - This notice is at the top on purpose: if you avoid AI-made projects, this is the place to
 >   decide that this one is not for you.
+
+> [!CAUTION]
+> # ⚠️ BACKUP YOUR PROJECT BEFORE USE ⚠️
+>
+> This tool moves files out of your project. Copy the whole project folder somewhere safe (or
+> commit it to version control) **before** you remove anything with it.
 
 Editor tools for cleaning up Unity projects that have piled up imported assets
 (Booth packages, shader libraries, old avatar versions):
@@ -51,7 +57,14 @@ Then add **Unused Asset Finder** to the project in *Manage Project*.
 https://github.com/Pacmard/UnusedAssetFinder.git
 ```
 
+**Unitypackage.** Download `com.pacmard.unused-asset-finder-<version>.unitypackage` from the
+[latest release](https://github.com/Pacmard/UnusedAssetFinder/releases/latest) and open it (or
+Assets → Import Package → Custom Package…). It installs into `Assets/UnusedAssetFinder`;
+importing a newer version replaces the older one.
+
 **Manual.** Copy the `Editor` folder anywhere under `Assets`.
+
+Use one way of installing, not two at once: two copies of the tool in a project collide.
 
 All three tools are under `Tools → Unused Asset Finder`.
 
@@ -164,18 +177,31 @@ They build temporary fixtures in `Assets/__UnusedAssetFinderTests*` and remove t
 Interface text is written in English in the code (`L.T("…")`); the other languages are in
 `Editor/Localization/Translations*.cs`. A test fails when a text has no translation.
 
-**Releasing.** Raise `version` in `package.json`, push, then run the *Release* workflow
-(Actions → Release → Run workflow). It builds the package zip, creates a GitHub release and
-republishes the VCC listing on GitHub Pages. Pages has to be switched on once:
-Settings → Pages → Source: *GitHub Actions*.
+**Releasing.** Raise `version` in `package.json`, push, then either run the *Release* workflow
+(Actions → Release → Run workflow) or publish a release on the Releases page with the version
+as its tag (`0.3.1` or `v0.3.1`). Either way the workflow builds the package zip and the
+`.unitypackage`, puts them on the release and republishes the VCC listing on GitHub Pages. Pages has to be set up once:
+Settings → Pages → Source: *GitHub Actions* (not *Deploy from a branch*).
 
 ## License
 
 Copyright (C) 2026 Pacmard
 
 This program is free software: you can redistribute it and/or modify it under the terms of the
-[GNU General Public License](LICENSE) as published by the Free Software Foundation, either
+[GNU General Public License](LICENSE.txt) as published by the Free Software Foundation, either
 version 3 of the License, or (at your option) any later version.
+
+**Additional permission under GNU GPL version 3 section 7.** If you modify this Program, or any
+covered work, by linking or combining it with the Unity Editor or the Unity Engine, or with
+the libraries and packages that Unity Technologies distributes with them (or modified versions
+of those), containing parts covered by the terms of their own licenses, the licensors of this
+Program grant you additional permission to convey the resulting work. This permission covers
+only those parts: the Program itself and every work based on it stay under the GNU General
+Public License.
+
+Other software in the same Unity project that neither contains this Program's code nor is used
+by it — the VRChat SDK, other tools, your assets — is a separate work, and this license does
+not apply to it.
 
 In short: you may use, change and share it, but whoever distributes it or a version based on
 it — for free or for money — has to pass on the complete source code under this same license.

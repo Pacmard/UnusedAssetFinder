@@ -1,18 +1,21 @@
-# Publishes the version written in package.json: builds the package zip, creates a GitHub
-# release named after the version, then rebuilds the VPM listing that VRChat Creator
-# Companion reads.
+# Publishes the version written in package.json: builds the package zip (for VRChat Creator
+# Companion) and a .unitypackage, puts them on the GitHub release of that version, then
+# republishes the VPM listing.
 #
-# To release: raise "version" in package.json, push, then run this workflow by hand
-# (Actions -> Release -> Run workflow).
+# To release, raise "version" in package.json, push, and then either
+#   - run this workflow by hand (Actions -> Release -> Run workflow): it creates the release, or
+#   - publish a release on the Releases page with the version as its tag ("0.3.1" or "v0.3.1"):
+#     this workflow then starts by itself and attaches the files.
 name: Release
 
 on:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write
 
 jobs:
   release:
@@ -20,35 +23,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read package name and version
-        id: package
-        run: |
-          echo "name=$(jq -r .name package.json)" >> "$GITHUB_OUTPUT"
-          echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
-
-      - name: Stop if this version is already released
+      - name: Build the package files and put them on the release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.package.outputs.version }}
-        run: |
-          if gh release view "$VERSION" > /dev/null 2>&1; then
-            echo "::error::Release $VERSION already exists. Raise \"version\" in package.json first."
-            exit 1
-          fi
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: bash .github/scripts/release.sh
 
-      # .gitattributes keeps tests and repository files out of the zip.
-      - name: Build the package zip
-        env:
-          ZIP: ${{ steps.package.outputs.name }}-${{ steps.package.outputs.version }}.zip
-        run: git archive --format=zip --output "$ZIP" HEAD
-
-      - name: Create the release
+      # Started on the default branch: GitHub Pages refuses deployments from a tag.
+      - name: Republish the VPM listing
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.package.outputs.version }}
-          ZIP: ${{ steps.package.outputs.name }}-${{ steps.package.outputs.version }}.zip
-        run: gh release create "$VERSION" "$ZIP" package.json --title "$VERSION" --generate-notes --target "$GITHUB_SHA"
-
-  listing:
-    needs: release
-    uses: ./.github/workflows/listing.yml
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run listing.yml --ref "$BRANCH"

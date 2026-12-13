@@ -5,9 +5,9 @@
 # Needs, once: Settings -> Pages -> Source: "GitHub Actions".
 name: Publish VPM listing
 
+# Started by the Release workflow; can also be run by hand (Actions -> Publish VPM listing).
 on:
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
