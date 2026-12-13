@@ -1,5 +1,11 @@
 # Unused Asset Finder
 
+> [!CAUTION]
+> # ⚠️ BACKUP YOUR PROJECT BEFORE USE ⚠️
+>
+> This tool moves files out of your project. Copy the whole project folder somewhere safe (or
+> commit it to version control) **before** you remove anything with it.
+
 > [!WARNING]
 > **This project was written with very heavy AI assistance** (Claude). The author
 > does not vouch for the quality of the code and made the tool purely for their own needs, so
@@ -18,12 +24,6 @@
 >   license keeps anyone else from closing it up and selling it: see [License](#license).
 > - This notice is at the top on purpose: if you avoid AI-made projects, this is the place to
 >   decide that this one is not for you.
-
-> [!CAUTION]
-> # ⚠️ BACKUP YOUR PROJECT BEFORE USE ⚠️
->
-> This tool moves files out of your project. Copy the whole project folder somewhere safe (or
-> commit it to version control) **before** you remove anything with it.
 
 Editor tools for cleaning up Unity projects that have piled up imported assets
 (Booth packages, shader libraries, old avatar versions):
