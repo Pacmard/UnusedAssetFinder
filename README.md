@@ -1,5 +1,7 @@
 # Unused Asset Finder
 
+**English** · [Русский](.docs/README.ru.md) · [日本語](.docs/README.ja.md) · [简体中文](.docs/README.zh-Hans.md) · [한국어](.docs/README.ko.md) · [Deutsch](.docs/README.de.md) · [Español](.docs/README.es.md) · [Português](.docs/README.pt.md)
+
 > [!CAUTION]
 > # ⚠️ BACKUP YOUR PROJECT BEFORE USE ⚠️
 >
@@ -103,6 +105,13 @@ Put such folders on the exclusion list.
 3. Review the list — by type or **By Folder**, which shows how much of each folder is unused
    ("every checked file unused (214)" is typical for an abandoned Booth package). **Largest First**
    sorts by file size.
+
+   Imported outfits ship with prefabs, and those prefabs keep the outfit's materials and
+   textures "used" even when the outfit is on no avatar. After a scan the window says how many
+   files, and how much disk space, are needed **only by prefabs that are not placed in any
+   scene**. **List them too** adds them to the list without scanning again (this turns the
+   prefab option off). The prefabs themselves stay; deleting what they use leaves them with
+   missing materials, so do this for outfits you no longer want.
 4. Tick what should go. *Select All* skips the group **May be used by scripts** (assets in
    `Resources`, `Editor`, `Gizmos`, `Editor Default Resources`); tick those by hand if you are sure.
 5. **Move Selected to Backup Folder**.
@@ -176,6 +185,10 @@ They build temporary fixtures in `Assets/__UnusedAssetFinderTests*` and remove t
 
 Interface text is written in English in the code (`L.T("…")`); the other languages are in
 `Editor/Localization/Translations*.cs`. A test fails when a text has no translation.
+
+This readme is translated into the same languages in `.docs` (a folder Unity does not
+import). The translations are machine-made; when this file changes, they have to be updated by
+hand.
 
 **Releasing.** Raise `version` in `package.json`, push, then either run the *Release* workflow
 (Actions → Release → Run workflow) or publish a release on the Releases page with the version

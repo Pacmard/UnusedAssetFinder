@@ -2,10 +2,8 @@ using UnityEngine;
 
 namespace Pacmard.UnusedAssetFinder.Tests
 {
-    /// <summary>
-    /// Component with the field shapes the scanner must follow: hidden, arrays, nested.
-    /// Lives in a runtime assembly because Unity refuses to add editor-only scripts to objects.
-    /// </summary>
+    // Component with the field shapes the scanner must follow: hidden, arrays, nested.
+    // Lives in a runtime assembly because Unity refuses to add editor-only scripts to objects.
     public class TestHolder : MonoBehaviour
     {
         [System.Serializable]
@@ -25,5 +23,7 @@ namespace Pacmard.UnusedAssetFinder.Tests
         public string jsonRef;
         public string folderRef;
         public string[] strings;
+
+        public Material material;
     }
 }

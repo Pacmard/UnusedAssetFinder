@@ -7,9 +7,7 @@ using UnityEngine;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>
-    /// Reclaims the disk space that import caches of deleted assets keep in Library/Artifacts.
-    /// </summary>
+    // Reclaims the disk space that import caches of deleted assets keep in Library/Artifacts.
     public static class ImportCacheCleaner
     {
         private static string ProjectRoot => AssetBackup.ProjectRoot;

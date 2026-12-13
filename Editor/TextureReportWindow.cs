@@ -8,10 +8,8 @@ using UnityEngine;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>
-    /// Which textures take the most video memory and disk space, and whether anything uses
-    /// them. Changes nothing in the project.
-    /// </summary>
+    // Which textures take the most video memory and disk space, and whether anything uses
+    // them. Changes nothing in the project.
     public class TextureReportWindow : EditorWindow
     {
         private const float RowHeight = 34f;

@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>Report of identical asset files. Changes nothing in the project.</summary>
+    // Report of identical asset files. Changes nothing in the project.
     public class DuplicateFinderWindow : EditorWindow
     {
         private class Row

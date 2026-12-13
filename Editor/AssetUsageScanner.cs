@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>Kinds of asset files the scan can report as unused.</summary>
+    // Kinds of asset files the scan can report as unused.
     [Flags]
     public enum AssetKinds
     {
@@ -25,32 +25,30 @@ namespace Pacmard.UnusedAssetFinder
         Prefabs = 1 << 6,
     }
 
-    /// <summary>
-    /// Determines which asset files in the project are never actually used.
-    ///
-    /// Roots of the search:
-    ///  - every scene under Assets: the full object-reference graph reachable from scene content
-    ///    (components, materials, animator controllers/clips, ScriptableObjects, prefab instances
-    ///    and their source prefabs, scene lighting data, etc.);
-    ///  - project settings (player icons, splash logos, cursor, render pipeline assets, preloaded assets);
-    ///  - everything inside Resources folders (always built, loadable by name);
-    ///  - assets assigned to an AssetBundle;
-    ///  - Addressables settings (groups and the assets entered in them);
-    ///  - optionally every prefab in the project, placed in a scene or not.
-    ///
-    /// Besides object references, text fields are checked for asset GUIDs and asset paths
-    /// (Addressables AssetReference and similar): whatever they name counts as used.
-    ///
-    /// Candidates are tracked as paths, not loaded objects: on large projects loading every
-    /// texture just to list it would cost gigabytes of memory. Only assets actually referenced
-    /// by scanned scenes get loaded (Unity loads those while opening the scenes anyway).
-    ///
-    /// Deliberately has zero compile-time dependency on VRCFury / Modular Avatar / VRChat SDK:
-    /// walking generic SerializedObject/SerializedProperty data covers any component type,
-    /// including third-party ones, without needing their assemblies referenced.
-    ///
-    /// Not tracked: references made from code (names built at run time, Resources.Load, ...).
-    /// </summary>
+    // Determines which asset files in the project are never actually used.
+    //
+    // Roots of the search:
+    //  - every scene under Assets: the full object-reference graph reachable from scene content
+    //    (components, materials, animator controllers/clips, ScriptableObjects, prefab instances
+    //    and their source prefabs, scene lighting data, etc.);
+    //  - project settings (player icons, splash logos, cursor, render pipeline assets, preloaded assets);
+    //  - everything inside Resources folders (always built, loadable by name);
+    //  - assets assigned to an AssetBundle;
+    //  - Addressables settings (groups and the assets entered in them);
+    //  - optionally every prefab in the project, placed in a scene or not.
+    //
+    // Besides object references, text fields are checked for asset GUIDs and asset paths
+    // (Addressables AssetReference and similar): whatever they name counts as used.
+    //
+    // Candidates are tracked as paths, not loaded objects: on large projects loading every
+    // texture just to list it would cost gigabytes of memory. Only assets actually referenced
+    // by scanned scenes get loaded (Unity loads those while opening the scenes anyway).
+    //
+    // Deliberately has zero compile-time dependency on VRCFury / Modular Avatar / VRChat SDK:
+    // walking generic SerializedObject/SerializedProperty data covers any component type,
+    // including third-party ones, without needing their assemblies referenced.
+    //
+    // Not tracked: references made from code (names built at run time, Resources.Load, ...).
     public static class AssetUsageScanner
     {
         public struct UnusedItem
@@ -61,22 +59,20 @@ namespace Pacmard.UnusedAssetFinder
 
         public class Options
         {
-            /// <summary>Folders whose assets are never listed. Scenes inside them are still
-            /// scanned: skipping a scene could only make used assets look unused.</summary>
+            // Folders whose assets are never listed. Scenes inside them are still
+            // scanned: skipping a scene could only make used assets look unused.
             public IEnumerable<string> ExcludeFolders;
 
-            /// <summary>Count every prefab, and everything it references, as used.</summary>
+            // Count every prefab, and everything it references, as used.
             public bool TreatPrefabsAsUsed = true;
 
             public AssetKinds Kinds = AssetKinds.Materials | AssetKinds.Textures;
 
-            /// <summary>
-            /// Folders whose assets are configuration that ships with the project even though
-            /// no scene references it. Everything in them is read like scene content.
-            /// </summary>
+            // Folders whose assets are configuration that ships with the project even though
+            // no scene references it. Everything in them is read like scene content.
             public IEnumerable<string> SettingsFolders = new[] { "Assets/AddressableAssetsData" };
 
-            /// <summary>Receives a label and 0..1 progress; return true to cancel.</summary>
+            // Receives a label and 0..1 progress; return true to cancel.
             public Func<string, float, bool> OnProgress;
         }
 
@@ -85,33 +81,53 @@ namespace Pacmard.UnusedAssetFinder
             public readonly List<UnusedItem> Unused = new List<UnusedItem>();
             public int TotalCandidates;
 
-            /// <summary>Candidate files that turned out to be used (for per-folder statistics).</summary>
+            // Candidate files that turned out to be used (for per-folder statistics).
             public readonly List<string> UsedCandidatePaths = new List<string>();
+
+            // Candidate files that count as used only because of Options.TreatPrefabsAsUsed:
+            // nothing needs them except prefabs that are not placed in any scene. Empty when the
+            // option is off (they are in Unused then).
+            public readonly List<UnusedItem> UsedOnlyByUnplacedPrefabs = new List<UnusedItem>();
 
             public readonly List<string> ScannedScenePaths = new List<string>();
             public readonly List<string> FailedScenePaths = new List<string>();
             public readonly List<string> Warnings = new List<string>();
 
-            /// <summary>Components whose script is missing; their references could not be read.</summary>
+            // Components whose script is missing; their references could not be read.
             public int MissingScriptCount;
 
-            /// <summary>
-            /// Non-null when the scan could not see every scene, so the Unused list may contain
-            /// assets that are actually in use. Deleting based on such a result is unsafe.
-            /// </summary>
+            // Non-null when the scan could not see every scene, so the Unused list may contain
+            // assets that are actually in use. Deleting based on such a result is unsafe.
             public string BlockingError;
 
             internal HashSet<string> UsedPaths = new HashSet<string>();
             internal Dictionary<string, Reason> Reasons = new Dictionary<string, Reason>();
+
+            // What was in use before unplaced prefabs were counted; null when they never were.
+            internal HashSet<string> UsedWithoutUnplacedPrefabs;
+
+            // Turns the result into what a scan with Options.TreatPrefabsAsUsed off
+            // would have given, without scanning again: files in
+            // UsedOnlyByUnplacedPrefabs move to Unused.
+            public void StopCountingUnplacedPrefabs()
+            {
+                if (UsedWithoutUnplacedPrefabs == null) return;
+
+                UsedPaths = UsedWithoutUnplacedPrefabs;
+                UsedWithoutUnplacedPrefabs = null;
+
+                Unused.AddRange(UsedOnlyByUnplacedPrefabs);
+                Unused.Sort((a, b) => string.CompareOrdinal(a.Path, b.Path));
+                UsedOnlyByUnplacedPrefabs.Clear();
+                UsedCandidatePaths.RemoveAll(path => !UsedPaths.Contains(path));
+            }
 
             public bool IsUsed(string assetPath)
             {
                 return assetPath != null && UsedPaths.Contains(assetPath);
             }
 
-            /// <summary>
-            /// Why an asset counts as used, or null when the scan found nothing using it.
-            /// </summary>
+            // Why an asset counts as used, or null when the scan found nothing using it.
             public Explanation Explain(string assetPath)
             {
                 if (!IsUsed(assetPath)) return null;
@@ -137,17 +153,15 @@ namespace Pacmard.UnusedAssetFinder
 
         public class Explanation
         {
-            /// <summary>Asset files leading to the asset, nearest referrer first.</summary>
+            // Asset files leading to the asset, nearest referrer first.
             public readonly List<string> Chain = new List<string>();
 
-            /// <summary>
-            /// What keeps the last asset of the chain (or the asset itself, when the chain is
-            /// empty): a scene object, a project setting, a Resources folder, ... May be null.
-            /// </summary>
+            // What keeps the last asset of the chain (or the asset itself, when the chain is
+            // empty): a scene object, a project setting, a Resources folder, ... May be null.
             public string Root;
         }
 
-        /// <summary>Why an asset path counts as used: through another asset, or a root described by a note.</summary>
+        // Why an asset path counts as used: through another asset, or a root described by a note.
         internal struct Reason
         {
             public string ViaAsset;
@@ -200,7 +214,7 @@ namespace Pacmard.UnusedAssetFinder
             }
 
             // Roots that do not depend on any scene. These go through the import database
-            // (paths only), so nothing gets loaded.
+            // (paths only), so nothing gets loaded. Prefabs are added after the scenes.
             if (!Report(L.T("Collecting references from Resources folders, AssetBundles and prefabs…"), 0f))
             {
                 try
@@ -214,15 +228,6 @@ namespace Pacmard.UnusedAssetFinder
                     {
                         walker.AddDependencyClosure(AssetDatabase.GetAssetPathsFromAssetBundle(bundle),
                             L.F("it is assigned to the AssetBundle '{0}'", bundle), markRoots: true);
-                    }
-
-                    if (options.TreatPrefabsAsUsed)
-                    {
-                        walker.AddDependencyClosure(
-                            AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" })
-                                .Select(AssetDatabase.GUIDToAssetPath)
-                                .Where(p => p.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)),
-                            L.T("it is a prefab, and the option to treat every prefab as used is on"), markRoots: true);
                     }
                 }
                 catch (Exception e)
@@ -325,6 +330,26 @@ namespace Pacmard.UnusedAssetFinder
                         result.Warnings.Add(L.F("Failed to scan scene '{0}': {1}", path, e.Message));
                     }
                 }
+
+                // Every prefab, placed or not. Done last, and from the import database, so that
+                // what is kept by nothing but unplaced prefabs can be reported separately.
+                if (options.TreatPrefabsAsUsed && !cancelled)
+                {
+                    Report(L.T("Collecting references from Resources folders, AssetBundles and prefabs…"), 1f);
+                    result.UsedWithoutUnplacedPrefabs = new HashSet<string>(result.UsedPaths);
+                    try
+                    {
+                        walker.AddDependencyClosure(
+                            AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" })
+                                .Select(AssetDatabase.GUIDToAssetPath)
+                                .Where(p => p.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)),
+                            L.T("it is a prefab, and the option to treat every prefab as used is on"), markRoots: true);
+                    }
+                    catch (Exception e)
+                    {
+                        result.Warnings.Add(L.F("Failed to collect references from Resources folders, AssetBundles or prefabs: {0}", e.Message));
+                    }
+                }
             }
             finally
             {
@@ -357,8 +382,17 @@ namespace Pacmard.UnusedAssetFinder
 
             foreach (var candidate in candidates)
             {
-                if (result.UsedPaths.Contains(candidate.Path)) result.UsedCandidatePaths.Add(candidate.Path);
-                else result.Unused.Add(candidate);
+                if (!result.UsedPaths.Contains(candidate.Path))
+                {
+                    result.Unused.Add(candidate);
+                    continue;
+                }
+
+                result.UsedCandidatePaths.Add(candidate.Path);
+                if (result.UsedWithoutUnplacedPrefabs != null && !result.UsedWithoutUnplacedPrefabs.Contains(candidate.Path))
+                {
+                    result.UsedOnlyByUnplacedPrefabs.Add(candidate);
+                }
             }
 
             return result;
@@ -432,10 +466,8 @@ namespace Pacmard.UnusedAssetFinder
             return results;
         }
 
-        /// <summary>
-        /// Assets in Resources folders are always built and can be loaded by name, so whatever
-        /// they reference is in use even when no scene points at it (TMP Settings, for example).
-        /// </summary>
+        // Assets in Resources folders are always built and can be loaded by name, so whatever
+        // they reference is in use even when no scene points at it (TMP Settings, for example).
         private static IEnumerable<string> FindResourcesAssetPaths()
         {
             foreach (var path in AssetDatabase.GetAllAssetPaths())
@@ -447,11 +479,9 @@ namespace Pacmard.UnusedAssetFinder
             }
         }
 
-        /// <summary>
-        /// Number of GameObjects a text-serialized scene file declares, or 0 when it cannot be
-        /// told (binary serialization, unreadable file). Prefab instance contents are not in the
-        /// file, so a healthy scene always loads at least this many objects.
-        /// </summary>
+        // Number of GameObjects a text-serialized scene file declares, or 0 when it cannot be
+        // told (binary serialization, unreadable file). Prefab instance contents are not in the
+        // file, so a healthy scene always loads at least this many objects.
         private static int CountGameObjectsInSceneFile(string path)
         {
             try
@@ -514,22 +544,23 @@ namespace Pacmard.UnusedAssetFinder
             }
         }
 
-        /// <summary>
-        /// Walks the reference graph with an explicit stack: recursion depth would follow the
-        /// longest reference chain, and a stack overflow on a huge scene kills the whole editor.
-        ///
-        /// Keeps instance IDs and asset paths rather than object references, so textures loaded
-        /// for one scene are not pinned in memory for the rest of the scan.
-        ///
-        /// Every asset file reached counts as used, whatever its type, and the first referrer
-        /// found for each file is remembered so the result can explain why.
-        /// </summary>
+        // Walks the reference graph with an explicit stack: recursion depth would follow the
+        // longest reference chain, and a stack overflow on a huge scene kills the whole editor.
+        //
+        // Keeps instance IDs and asset paths rather than object references, so nothing loaded
+        // for one scene is pinned in memory for the rest of the scan. Textures, audio and video
+        // are never loaded at all: such a file refers to nothing else, so a reference to it is
+        // resolved to its path and marked (a project's textures can exceed the machine's memory).
+        //
+        // Every asset file reached counts as used, whatever its type, and the first referrer
+        // found for each file is remembered so the result can explain why.
         private sealed class Walker
         {
             private readonly HashSet<int> _visited = new HashSet<int>();
             private readonly Stack<Object> _pending = new Stack<Object>();
             private readonly HashSet<string> _expandedPaths = new HashSet<string>();
             private readonly HashSet<string> _checkedStrings = new HashSet<string>();
+            private readonly Dictionary<string, bool> _filesWithoutReferences = new Dictionary<string, bool>();
             private readonly List<string> _settingsFolders = new List<string>();
             private readonly HashSet<string> _usedPaths;
             private readonly Dictionary<string, Reason> _reasons;
@@ -572,6 +603,41 @@ namespace Pacmard.UnusedAssetFinder
                 }
 
                 _pending.Push(obj);
+            }
+
+            // Follows an object reference. When it points into a texture, audio or video file,
+            // the file is marked as used without loading the object.
+            private void EnqueueReference(SerializedProperty reference)
+            {
+                var id = reference.objectReferenceInstanceIDValue;
+                if (id == 0 || _visited.Contains(id)) return;
+
+                // Empty for scene objects and for references to deleted assets.
+                var path = AssetDatabase.GetAssetPath(id);
+                if (!string.IsNullOrEmpty(path) && HoldsNoReferences(path))
+                {
+                    _visited.Add(id);
+                    if (path != _currentPath) MarkUsedByCurrent(path);
+                    return;
+                }
+
+                Enqueue(reference.objectReferenceValue);
+            }
+
+            // True for files whose objects cannot refer to other assets, judged by the importer
+            // (asked from the import database, which loads nothing).
+            private bool HoldsNoReferences(string path)
+            {
+                if (_filesWithoutReferences.TryGetValue(path, out var known)) return known;
+
+                var importer = AssetDatabase.GetImporterType(path);
+                var result = importer != null &&
+                             (typeof(TextureImporter).IsAssignableFrom(importer) ||
+                              typeof(IHVImageFormatImporter).IsAssignableFrom(importer) ||
+                              typeof(AudioImporter).IsAssignableFrom(importer) ||
+                              typeof(VideoClipImporter).IsAssignableFrom(importer));
+                _filesWithoutReferences[path] = result;
+                return result;
             }
 
             private void MarkUsedByCurrent(string path)
@@ -631,10 +697,8 @@ namespace Pacmard.UnusedAssetFinder
                 _currentPath = null;
             }
 
-            /// <summary>
-            /// Marks everything the given assets depend on (transitively) as used, through the
-            /// import database only. The roots themselves are marked only when asked.
-            /// </summary>
+            // Marks everything the given assets depend on (transitively) as used, through the
+            // import database only. The roots themselves are marked only when asked.
             public void AddDependencyClosure(IEnumerable<string> roots, string rootNote, bool markRoots)
             {
                 var stack = new Stack<string>();
@@ -661,10 +725,8 @@ namespace Pacmard.UnusedAssetFinder
                 }
             }
 
-            /// <summary>
-            /// References that live in ProjectSettings rather than in any scene: player icons,
-            /// splash logos, cursor, render pipeline assets, preloaded assets.
-            /// </summary>
+            // References that live in ProjectSettings rather than in any scene: player icons,
+            // splash logos, cursor, render pipeline assets, preloaded assets.
             public void EnqueueProjectSettings()
             {
                 _current = null;
@@ -701,11 +763,9 @@ namespace Pacmard.UnusedAssetFinder
                 }
             }
 
-            /// <summary>
-            /// Configuration assets that ship with the project without being referenced by a
-            /// scene (Addressables groups and settings). They are read like scene content, so
-            /// the GUIDs stored in them as text are followed too.
-            /// </summary>
+            // Configuration assets that ship with the project without being referenced by a
+            // scene (Addressables groups and settings). They are read like scene content, so
+            // the GUIDs stored in them as text are followed too.
             public void EnqueueSettingsFolders(IEnumerable<string> folders)
             {
                 if (folders == null) return;
@@ -813,14 +873,11 @@ namespace Pacmard.UnusedAssetFinder
                         break;
 
                     case Material mat:
-                        foreach (var texName in mat.GetTexturePropertyNames())
-                        {
-                            Enqueue(mat.GetTexture(texName));
-                        }
-                        // GetTexturePropertyNames only lists the *current* shader's properties.
-                        // The serialized data (m_SavedProperties) also keeps textures assigned under a
-                        // previously used shader (e.g. Poiyomi lock/unlock swaps shaders), plus the
-                        // material-variant parent and the shader reference itself.
+                        // The serialized data (m_SavedProperties) holds every texture the material
+                        // was given: those of the current shader and those kept from a previously
+                        // used one (Poiyomi lock/unlock swaps shaders), plus the material-variant
+                        // parent and the shader itself. Reading it, unlike Material.GetTexture,
+                        // loads no texture.
                         EnqueueSerializedReferences(mat);
                         break;
 
@@ -977,7 +1034,7 @@ namespace Pacmard.UnusedAssetFinder
                         switch (prop.propertyType)
                         {
                             case SerializedPropertyType.ObjectReference:
-                                Enqueue(prop.objectReferenceValue);
+                                EnqueueReference(prop);
                                 enterChildren = false;
                                 break;
                             case SerializedPropertyType.String:
@@ -994,12 +1051,10 @@ namespace Pacmard.UnusedAssetFinder
                 }
             }
 
-            /// <summary>
-            /// Some systems store a reference as text rather than as an object reference:
-            /// Addressables keep the asset's GUID, others keep its path. Text that is an
-            /// asset path, or that contains the GUID of an existing asset, counts as a use.
-            /// A 32-digit number that is not the GUID of any asset is simply ignored.
-            /// </summary>
+            // Some systems store a reference as text rather than as an object reference:
+            // Addressables keep the asset's GUID, others keep its path. Text that is an
+            // asset path, or that contains the GUID of an existing asset, counts as a use.
+            // A 32-digit number that is not the GUID of any asset is simply ignored.
             private void EnqueueStringReferences(string value)
             {
                 // "Assets/x" is the shortest text that can name anything.

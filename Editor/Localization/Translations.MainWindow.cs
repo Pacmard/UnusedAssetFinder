@@ -166,6 +166,17 @@ namespace Pacmard.UnusedAssetFinder
                 "Escenas analizadas: {0}. Archivos revisados: {1}. Usados: {2}. No usados: {3} ({4}).",
                 "Cenas analisadas: {0}. Arquivos verificados: {1}. Usados: {2}. Não usados: {3} ({4}).");
 
+            Add(t, "{0} more file(s), {1}, are needed only by prefabs that are not placed in any scene. They are not listed because every prefab is treated as used.",
+                "Ещё файлов: {0} ({1}) — они нужны только префабам, которых нет ни в одной сцене. Их нет в списке, потому что все префабы считаются используемыми.",
+                "さらに {0} 個のファイル（{1}）が、どのシーンにも配置されていないプレハブからのみ使われています。すべてのプレハブを使用中として扱っているため、リストには表示されていません。",
+                "另有 {0} 个文件（{1}）仅被未放入任何场景的预制件使用。由于所有预制件都被视为已使用，它们未被列出。",
+                "파일 {0}개({1})가 어떤 씬에도 배치되지 않은 프리팹에서만 쓰입니다. 모든 프리팹을 사용 중으로 취급하고 있어 목록에 표시되지 않았습니다.",
+                "{0} weitere Datei(en), {1}, werden nur von Prefabs gebraucht, die in keiner Szene platziert sind. Sie sind nicht aufgeführt, weil jedes Prefab als benutzt gilt.",
+                "{0} archivo(s) más, {1}, solo los necesitan prefabs que no están colocados en ninguna escena. No aparecen en la lista porque todos los prefabs se tratan como usados.",
+                "Mais {0} arquivo(s), {1}, são necessários apenas para prefabs que não estão em nenhuma cena. Eles não aparecem na lista porque todos os prefabs são tratados como usados.");
+
+            Add(t, "List them too", "Показать и их", "それらも表示", "也列出它们", "이것도 표시", "Auch auflisten", "Mostrarlos también", "Listar também");
+
             Add(t, "Why is it used?", "Почему используется?", "なぜ使用中？", "为什么被使用？", "왜 사용 중인가요?", "Warum wird es benutzt?", "¿Por qué se usa?", "Por que é usado?");
 
             Add(t, "Drop any asset here to see what keeps it out of the list.",

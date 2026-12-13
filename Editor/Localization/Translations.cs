@@ -2,13 +2,11 @@ using System.Collections.Generic;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>
-    /// Translations of the interface text, keyed by the English text used in the code.
-    /// Each entry lists, in this order: Russian, Japanese, Simplified Chinese, Korean,
-    /// German, Spanish, Portuguese. Placeholders ({0}, {1}, ...) must be kept in every one.
-    ///
-    /// The test suite checks that every text passed to L.T / L.F has an entry here.
-    /// </summary>
+    // Translations of the interface text, keyed by the English text used in the code.
+    // Each entry lists, in this order: Russian, Japanese, Simplified Chinese, Korean,
+    // German, Spanish, Portuguese. Placeholders ({0}, {1}, ...) must be kept in every one.
+    //
+    // The test suite checks that every text passed to L.T / L.F has an entry here.
     internal static partial class Translations
     {
         private static Dictionary<string, string[]> _table;

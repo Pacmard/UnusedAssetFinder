@@ -4,13 +4,11 @@ using UnityEditor.SceneManagement;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>Pieces shared by the tool windows.</summary>
+    // Pieces shared by the tool windows.
     internal static class EditorHelpers
     {
-        /// <summary>
-        /// A scan opens every scene in turn. Returns false (after telling the user why) when
-        /// that cannot be done now, or when the user chose not to save their open scenes.
-        /// </summary>
+        // A scan opens every scene in turn. Returns false (after telling the user why) when
+        // that cannot be done now, or when the user chose not to save their open scenes.
         public static bool ReadyToScan(string title)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -35,7 +33,7 @@ namespace Pacmard.UnusedAssetFinder
             return (label, progress) => EditorUtility.DisplayCancelableProgressBar(title, label, progress);
         }
 
-        /// <summary>Language picker; its first entry follows the system language.</summary>
+        // Language picker; its first entry follows the system language.
         public static void DrawLanguagePopup(params UnityEngine.GUILayoutOption[] options)
         {
             var names = new string[L.LanguageNames.Length + 1];
@@ -49,10 +47,8 @@ namespace Pacmard.UnusedAssetFinder
             if (chosen != index) L.Setting = chosen - 1;
         }
 
-        /// <summary>
-        /// Label column wide enough for the given labels: translations are often longer than
-        /// the English text the default width was chosen for.
-        /// </summary>
+        // Label column wide enough for the given labels: translations are often longer than
+        // the English text the default width was chosen for.
         public static float LabelWidth(params string[] labels)
         {
             var width = 150f;
@@ -63,7 +59,7 @@ namespace Pacmard.UnusedAssetFinder
             return width;
         }
 
-        /// <summary>One field of a delimiter-separated line, quoted when it has to be.</summary>
+        // One field of a delimiter-separated line, quoted when it has to be.
         public static string Field(string value, char separator)
         {
             value = value ?? "";

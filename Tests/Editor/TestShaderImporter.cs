@@ -5,11 +5,9 @@ using UnityEngine;
 
 namespace Pacmard.UnusedAssetFinder.Tests
 {
-    /// <summary>
-    /// Stands in for Shader Graph: a shader produced by a ScriptedImporter (not ShaderImporter)
-    /// whose default texture is set the same way Shader Graph's importer sets it.
-    /// File format: first line is the GUID of the default texture, the rest is shader source.
-    /// </summary>
+    // Stands in for Shader Graph: a shader produced by a ScriptedImporter (not ShaderImporter)
+    // whose default texture is set the same way Shader Graph's importer sets it.
+    // File format: first line is the GUID of the default texture, the rest is shader source.
     [ScriptedImporter(1, "uafshader")]
     public class TestShaderImporter : ScriptedImporter
     {

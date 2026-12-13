@@ -1,6 +1,6 @@
 {
   "name": "com.pacmard.unused-asset-finder",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "displayName": "Unused Asset Finder",
   "description": "Finds asset files that no scene, prefab, project setting, Resources asset, AssetBundle or Addressables entry uses, and moves them to a restorable backup folder. Also reports duplicate files and the heaviest textures. Interface in 8 languages.",
   "unity": "2022.3",

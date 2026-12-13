@@ -251,7 +251,7 @@ namespace Pacmard.UnusedAssetFinder.Tests
             return string.Join(",", Placeholder.Matches(text).Cast<Match>().Select(m => m.Value).Distinct().OrderBy(v => v));
         }
 
-        /// <summary>Every string literal passed to L.T( or L.F( in the package's editor code.</summary>
+        // Every string literal passed to L.T( or L.F( in the package's editor code.
         private static HashSet<string> InterfaceTextsInSource()
         {
             // Installed as a package: its real folder. Copied into Assets: next to the scanner script.

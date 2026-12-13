@@ -5,16 +5,14 @@ using UnityEngine;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>
-    /// Interface text lookup. The English text is the key: <c>L.T("Scan Project")</c> returns
-    /// the translation for the chosen language, or the English text itself when the language
-    /// is English or the text has no translation.
-    ///
-    /// The language is a per-user editor preference, not a project setting.
-    /// </summary>
+    // Interface text lookup. The English text is the key: L.T("Scan Project") returns
+    // the translation for the chosen language, or the English text itself when the language
+    // is English or the text has no translation.
+    //
+    // The language is a per-user editor preference, not a project setting.
     public static class L
     {
-        /// <summary>Language names as shown in the picker; index 0 is English.</summary>
+        // Language names as shown in the picker; index 0 is English.
         public static readonly string[] LanguageNames =
         {
             "English", "Русский", "日本語", "简体中文", "한국어", "Deutsch", "Español", "Português",
@@ -25,7 +23,7 @@ namespace Pacmard.UnusedAssetFinder
 
         private static int _current = int.MinValue;
 
-        /// <summary>Stored choice: an index into <see cref="LanguageNames"/>, or -1 to follow the system language.</summary>
+        // Stored choice: an index into LanguageNames, or -1 to follow the system language.
         public static int Setting
         {
             get => EditorPrefs.GetInt(PrefKey, FollowSystem);
@@ -36,7 +34,7 @@ namespace Pacmard.UnusedAssetFinder
             }
         }
 
-        /// <summary>Language in effect: an index into <see cref="LanguageNames"/>.</summary>
+        // Language in effect: an index into LanguageNames.
         public static int Current
         {
             get
@@ -46,7 +44,7 @@ namespace Pacmard.UnusedAssetFinder
             }
         }
 
-        /// <summary>Uses a language without storing it as the user's choice (for tests).</summary>
+        // Uses a language without storing it as the user's choice (for tests).
         public static void Use(int languageIndex)
         {
             _current = Resolve(languageIndex);

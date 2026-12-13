@@ -120,6 +120,8 @@ namespace Pacmard.UnusedAssetFinder
         [NonSerialized] private string _whyText;
         [NonSerialized] private int _backupCount;
         [NonSerialized] private long _backupBytes;
+        [NonSerialized] private int _prefabOnlyCount;   // kept only by prefabs that are in no scene
+        [NonSerialized] private long _prefabOnlyBytes;
 
         private static string ProjectRoot => AssetBackup.ProjectRoot;
         private static string SettingsPath => Path.Combine(ProjectRoot, "UserSettings", "UnusedAssetFinder.json");
@@ -261,6 +263,26 @@ namespace Pacmard.UnusedAssetFinder
             if (!string.IsNullOrEmpty(_summary))
             {
                 EditorGUILayout.HelpBox(_summary, MessageType.None);
+            }
+
+            if (_prefabOnlyCount > 0 && _result != null)
+            {
+                // Projects full of imported outfits keep most of their weight here: every
+                // package ships prefabs, and those prefabs hold its materials and textures.
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.HelpBox(
+                        L.F("{0} more file(s), {1}, are needed only by prefabs that are not placed in any scene. They are not listed because every prefab is treated as used.",
+                            _prefabOnlyCount, EditorUtility.FormatBytes(_prefabOnlyBytes)),
+                        MessageType.Info);
+
+                    var label = new GUIContent(L.T("List them too"));
+                    if (GUILayout.Button(label, GUILayout.Width(GUI.skin.button.CalcSize(label).x + 12f), GUILayout.Height(38)))
+                    {
+                        ListPrefabOnlyAssets();
+                        GUIUtility.ExitGUI();
+                    }
+                }
             }
 
             if (!string.IsNullOrEmpty(_notice))
@@ -421,6 +443,8 @@ namespace Pacmard.UnusedAssetFinder
             _hasScanned = false; // stays false if the scan throws, instead of showing an empty list
             _stale = false;
             _missingScriptsAcknowledged = false;
+            _prefabOnlyCount = 0;
+            _prefabOnlyBytes = 0;
             _rowsDirty = true;
 
             AssetUsageScanner.Result result;
@@ -460,8 +484,26 @@ namespace Pacmard.UnusedAssetFinder
                     string.Join(", ", missingFolders.Select(f => $"'{f}'"))));
             }
 
+            AddEntries(result.Unused);
+            foreach (var item in result.Unused) CountInFolders(item.Path, 1);
+            foreach (var path in result.UsedCandidatePaths) CountInFolders(path, 1);
+
+            _prefabOnlyCount = result.UsedOnlyByUnplacedPrefabs.Count;
+            _prefabOnlyBytes = result.UsedOnlyByUnplacedPrefabs.Sum(item => FileSize(item.Path));
+
+            _hasScanned = true;
+            _sceneCount = result.ScannedScenePaths.Count;
+            _totalCandidates = result.TotalCandidates;
+            _scroll = Vector2.zero;
+            _rowsDirty = true;
+            UpdateSummary();
+            UpdateWhyUsed();
+        }
+
+        private void AddEntries(IEnumerable<AssetUsageScanner.UnusedItem> items)
+        {
             var riskySuffix = "  " + L.T("⚠ may be used by scripts");
-            foreach (var item in result.Unused)
+            foreach (var item in items)
             {
                 var risky = ScriptUsedFolders.Any(f => item.Path.IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0);
                 _entries.Add(new Entry
@@ -474,14 +516,24 @@ namespace Pacmard.UnusedAssetFinder
                     Size = FileSize(item.Path),
                     Risky = risky,
                 });
-                CountInFolders(item.Path, 1);
             }
-            foreach (var path in result.UsedCandidatePaths) CountInFolders(path, 1);
+        }
 
-            _hasScanned = true;
-            _sceneCount = result.ScannedScenePaths.Count;
-            _totalCandidates = result.TotalCandidates;
-            _scroll = Vector2.zero;
+        // Switches to "prefabs count only when placed in a scene" using the scan already
+        // made: the files kept only by unplaced prefabs join the list.
+        private void ListPrefabOnlyAssets()
+        {
+            var items = _result.UsedOnlyByUnplacedPrefabs.ToList();
+            _result.StopCountingUnplacedPrefabs();
+
+            _settings.treatPrefabsAsUsed = false;
+            SaveSettings();
+            _scannedSettingsKey = ScanSettingsKey();
+
+            // Already counted in the folder totals, as files in use.
+            AddEntries(items);
+            _prefabOnlyCount = 0;
+            _prefabOnlyBytes = 0;
             _rowsDirty = true;
             UpdateSummary();
             UpdateWhyUsed();

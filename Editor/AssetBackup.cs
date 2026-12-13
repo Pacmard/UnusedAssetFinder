@@ -6,15 +6,13 @@ using UnityEngine;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>
-    /// Moves asset files out of the project into a backup folder next to Assets, and back.
-    ///
-    /// Each file travels with its .meta, so a restored asset keeps its GUID and every
-    /// reference to it keeps working. The backup mirrors the original folder layout:
-    /// &lt;project&gt;/UnusedAssets_Backup/&lt;session&gt;/Assets/...
-    ///
-    /// Plain file operations only — callers refresh the AssetDatabase afterwards.
-    /// </summary>
+    // Moves asset files out of the project into a backup folder next to Assets, and back.
+    //
+    // Each file travels with its .meta, so a restored asset keeps its GUID and every
+    // reference to it keeps working. The backup mirrors the original folder layout:
+    // &lt;project&gt;/UnusedAssets_Backup/&lt;session&gt;/Assets/...
+    //
+    // Plain file operations only — callers refresh the AssetDatabase afterwards.
     public static class AssetBackup
     {
         public const string FolderName = "UnusedAssets_Backup";
@@ -31,7 +29,7 @@ namespace Pacmard.UnusedAssetFinder
         {
             public int Restored;
 
-            /// <summary>Project paths that were not restored because something already exists there.</summary>
+            // Project paths that were not restored because something already exists there.
             public readonly List<string> Conflicts = new List<string>();
 
             public readonly List<string> Errors = new List<string>();
@@ -40,7 +38,7 @@ namespace Pacmard.UnusedAssetFinder
         public static string ProjectRoot => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
         public static string BackupRoot => Path.Combine(ProjectRoot, FolderName);
 
-        /// <summary>Existing backup sessions, newest first.</summary>
+        // Existing backup sessions, newest first.
         public static List<Session> ListSessions()
         {
             var sessions = new List<Session>();
@@ -62,10 +60,8 @@ namespace Pacmard.UnusedAssetFinder
             return sessions;
         }
 
-        /// <summary>
-        /// Permanently deletes one backup session. Refuses anything that is not a folder
-        /// directly inside the backup folder.
-        /// </summary>
+        // Permanently deletes one backup session. Refuses anything that is not a folder
+        // directly inside the backup folder.
         public static void DeleteSession(string sessionPath)
         {
             var root = Path.GetFullPath(BackupRoot);
@@ -79,11 +75,9 @@ namespace Pacmard.UnusedAssetFinder
             if (Directory.Exists(root) && !Directory.EnumerateFileSystemEntries(root).Any()) Directory.Delete(root);
         }
 
-        /// <summary>
-        /// Moves the given assets (project-relative paths such as "Assets/Tex/a.png") into a new
-        /// backup session. Paths that could not be moved are added to <paramref name="failed"/>.
-        /// Returns the session folder, or null when nothing was moved.
-        /// </summary>
+        // Moves the given assets (project-relative paths such as "Assets/Tex/a.png") into a new
+        // backup session. Paths that could not be moved are added to failed.
+        // Returns the session folder, or null when nothing was moved.
         public static string MoveToBackup(IEnumerable<string> assetPaths, List<string> failed)
         {
             var projectRoot = ProjectRoot;
@@ -116,10 +110,8 @@ namespace Pacmard.UnusedAssetFinder
             return moved > 0 ? sessionPath : null;
         }
 
-        /// <summary>
-        /// Moves every file of a backup session back to where it came from. A file whose original
-        /// location is occupied stays in the backup and is reported as a conflict.
-        /// </summary>
+        // Moves every file of a backup session back to where it came from. A file whose original
+        // location is occupied stays in the backup and is reported as a conflict.
         public static RestoreResult Restore(string sessionPath)
         {
             var result = new RestoreResult();
@@ -160,10 +152,8 @@ namespace Pacmard.UnusedAssetFinder
             return result;
         }
 
-        /// <summary>
-        /// Deletes the folders the given asset paths lived in when they are now empty, walking
-        /// up towards Assets (never deleting Assets itself). Returns the deleted folders.
-        /// </summary>
+        // Deletes the folders the given asset paths lived in when they are now empty, walking
+        // up towards Assets (never deleting Assets itself). Returns the deleted folders.
         public static List<string> RemoveEmptyParentFolders(IEnumerable<string> removedAssetPaths)
         {
             var projectRoot = ProjectRoot;

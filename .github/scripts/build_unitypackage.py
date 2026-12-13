@@ -61,6 +61,10 @@ def build(ref, folder):
     for path in sorted(entries):
         if path.endswith(".meta"):
             continue
+        # Unity ignores files and folders whose name starts with "." or ends in "~" (.docs
+        # holds the translated readmes), so they have no .meta and do not belong in the package.
+        if any(part.startswith(".") or part.endswith("~") for part in path.split("/")):
+            continue
         meta = entries.get(path + ".meta")
         if meta is None:
             raise SystemExit("%s has no .meta file; open the package in Unity once to create it" % path)

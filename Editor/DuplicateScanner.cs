@@ -6,12 +6,10 @@ using System.Security.Cryptography;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>
-    /// Finds asset files under Assets whose contents are byte-for-byte identical — the same
-    /// texture shipped with three versions of an avatar, for example.
-    ///
-    /// Reads files only; nothing is imported, loaded or changed.
-    /// </summary>
+    // Finds asset files under Assets whose contents are byte-for-byte identical — the same
+    // texture shipped with three versions of an avatar, for example.
+    //
+    // Reads files only; nothing is imported, loaded or changed.
     public static class DuplicateScanner
     {
         public class Group
@@ -19,10 +17,10 @@ namespace Pacmard.UnusedAssetFinder
             public long FileSize;
             public readonly List<string> Paths = new List<string>();
 
-            /// <summary>True when the copies' .meta files differ in more than their GUID.</summary>
+            // True when the copies' .meta files differ in more than their GUID.
             public bool ImportSettingsDiffer;
 
-            /// <summary>Space taken by every copy but one.</summary>
+            // Space taken by every copy but one.
             public long WastedBytes => FileSize * (Paths.Count - 1);
         }
 
@@ -33,11 +31,9 @@ namespace Pacmard.UnusedAssetFinder
             ".meta", ".cs", ".dll", ".asmdef", ".asmref",
         };
 
-        /// <summary>
-        /// Groups of identical files of at least <paramref name="minFileSize"/> bytes, the
-        /// group wasting the most space first. Returns null when cancelled.
-        /// </summary>
-        /// <param name="onProgress">Receives a label and 0..1 progress; return true to cancel.</param>
+        // Groups of identical files of at least minFileSize bytes, the
+        // group wasting the most space first. Returns null when cancelled.
+        // onProgress: receives a label and 0..1 progress; return true to cancel.
         public static List<Group> Find(long minFileSize, Func<string, float, bool> onProgress = null,
             string rootFolder = "Assets")
         {

@@ -16,13 +16,11 @@ using Object = UnityEngine.Object;
 
 namespace Pacmard.UnusedAssetFinder.Tests
 {
-    /// <summary>
-    /// Builds a small project fixture under Assets/__UnusedAssetFinderTests, scans it and
-    /// checks what is and is not reported. The fixture, the player icon/cursor it sets and
-    /// the open scenes are put back when the run ends.
-    ///
-    /// The scanner always looks at the whole project, so every check is limited to fixture paths.
-    /// </summary>
+    // Builds a small project fixture under Assets/__UnusedAssetFinderTests, scans it and
+    // checks what is and is not reported. The fixture, the player icon/cursor it sets and
+    // the open scenes are put back when the run ends.
+    //
+    // The scanner always looks at the whole project, so every check is limited to fixture paths.
     public class UnusedAssetFinderTests
     {
         private const string Root = "Assets/__UnusedAssetFinderTests";
@@ -574,6 +572,102 @@ namespace Pacmard.UnusedAssetFinder.Tests
             Assert.Less(_texOnly.TotalCandidates, _on.TotalCandidates);
             // A texture used only by an unused material is unused whether or not materials are listed.
             Assert.IsTrue(Listed(_texOnly, "T/tUnusedByMat.png"));
+        }
+
+        // ------------------------------------------------------------------ prefabs in no scene
+
+        [Test]
+        public void AssetsKeptOnlyByUnplacedPrefabs_AreReportedSeparately()
+        {
+            var keptByPrefabs = _on.UsedOnlyByUnplacedPrefabs.Select(i => i.Path).ToList();
+
+            CollectionAssert.Contains(keptByPrefabs, P("T/tPrefab.png"));
+            CollectionAssert.Contains(keptByPrefabs, P("T/mPrefab.mat"));
+            CollectionAssert.DoesNotContain(keptByPrefabs, P("T/tHidden.png"), "a scene uses it");
+            CollectionAssert.DoesNotContain(keptByPrefabs, P("T/tUnused.png"), "nothing uses it");
+
+            // Exactly what turning the option off adds to the list.
+            var added = _off.Unused.Select(i => i.Path).Except(_on.Unused.Select(i => i.Path));
+            CollectionAssert.AreEquivalent(added, keptByPrefabs);
+
+            Assert.IsEmpty(_off.UsedOnlyByUnplacedPrefabs);
+        }
+
+        [Test]
+        public void StopCountingUnplacedPrefabs_GivesTheResultOfAScanWithTheOptionOff()
+        {
+            // Scanned here rather than taken from the fixture: other tests add and move files.
+            var excluded = new[] { Root + "/Excluded" };
+            var off = Scan(excluded, false, AllKinds);
+            var result = Scan(excluded, true, AllKinds);
+            Assert.IsNotEmpty(result.UsedOnlyByUnplacedPrefabs);
+
+            result.StopCountingUnplacedPrefabs();
+
+            CollectionAssert.AreEquivalent(off.Unused.Select(i => i.Path), result.Unused.Select(i => i.Path));
+            CollectionAssert.AreEquivalent(off.UsedCandidatePaths, result.UsedCandidatePaths);
+            Assert.IsEmpty(result.UsedOnlyByUnplacedPrefabs);
+            Assert.IsFalse(result.IsUsed(P("T/tPrefab.png")));
+            Assert.IsNull(result.Explain(P("T/tPrefab.png")));
+            Assert.IsTrue(result.IsUsed(P("T/tHidden.png")));
+        }
+
+        // ------------------------------------------------------------------ memory
+
+        [Test]
+        public void Scan_DoesNotLoadTheTexturesOfTheMaterialsItReads()
+        {
+            // A texture that a component references directly is loaded by Unity together with
+            // the scene, whatever the scan does. The textures of materials are not, and those
+            // are the bulk of a project: reading a material must not pull them into memory.
+            var scenePath = P("Scenes/NoLoad.unity");
+            try
+            {
+                CreateSceneWithMaterial(scenePath);
+
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                GC.Collect();
+                EditorUtility.UnloadUnusedAssetsImmediate();
+                Assume.That(IsLoaded("tNoLoad"), Is.False, "the texture could not be unloaded before the scan");
+
+                // The last progress report comes after every scene has been read and before
+                // the scenes that were open are put back.
+                string loadedSince = null;
+                var result = AssetUsageScanner.Scan(new AssetUsageScanner.Options
+                {
+                    Kinds = AssetKinds.Textures | AssetKinds.Materials,
+                    OnProgress = (label, progress) =>
+                    {
+                        if (loadedSince == null && IsLoaded("tNoLoad")) loadedSince = label;
+                        return false;
+                    },
+                });
+
+                Assert.IsFalse(Listed(result, "T/tNoLoad.png"), "used by a material that a scene uses");
+                Assert.IsFalse(Listed(result, "T/mNoLoad.mat"));
+                Assert.IsNull(loadedSince, "the texture was in memory by the time of: " + loadedSince);
+            }
+            finally
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                AssetDatabase.DeleteAsset(scenePath);
+                AssetDatabase.DeleteAsset(P("T/mNoLoad.mat"));
+                AssetDatabase.DeleteAsset(P("T/tNoLoad.png"));
+            }
+        }
+
+        // In a method of its own so that no local variable keeps the assets loaded.
+        private static void CreateSceneWithMaterial(string scenePath)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var holder = new GameObject("noLoadHolder").AddComponent<TestHolder>();
+            holder.material = Mat("T/mNoLoad", Tex("T/tNoLoad"));
+            EditorSceneManager.SaveScene(scene, scenePath);
+        }
+
+        private static bool IsLoaded(string textureName)
+        {
+            return Resources.FindObjectsOfTypeAll<Texture2D>().Any(t => t.name == textureName);
         }
 
         // ------------------------------------------------------------------ why is it used

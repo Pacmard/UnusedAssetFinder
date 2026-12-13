@@ -8,10 +8,8 @@ using UnityEngine.Rendering;
 
 namespace Pacmard.UnusedAssetFinder
 {
-    /// <summary>
-    /// Measures texture assets as they are imported for the current build target: size,
-    /// format and the video memory they take once loaded.
-    /// </summary>
+    // Measures texture assets as they are imported for the current build target: size,
+    // format and the video memory they take once loaded.
     public static class TextureReport
     {
         public class Item
@@ -26,19 +24,17 @@ namespace Pacmard.UnusedAssetFinder
             public bool Compressed;
             public int MipCount;
 
-            /// <summary>Estimated video memory in bytes: every mip level of every face or slice.</summary>
+            // Estimated video memory in bytes: every mip level of every face or slice.
             public long VideoMemoryBytes;
 
             public long FileBytes;
             public int MaxSize; // importer limit, 0 when the asset has no texture importer
         }
 
-        /// <summary>
-        /// Measures the given texture assets. Each one is loaded briefly to read its imported
-        /// size and format, and unloaded again in batches so memory stays flat on big projects.
-        /// Returns null when cancelled.
-        /// </summary>
-        /// <param name="onProgress">Receives a label and 0..1 progress; return true to cancel.</param>
+        // Measures the given texture assets. Each one is loaded briefly to read its imported
+        // size and format, and unloaded again in batches so memory stays flat on big projects.
+        // Returns null when cancelled.
+        // onProgress: receives a label and 0..1 progress; return true to cancel.
         public static List<Item> Measure(IReadOnlyList<string> paths, Func<string, bool> isUsed,
             Func<string, float, bool> onProgress = null)
         {
@@ -117,7 +113,7 @@ namespace Pacmard.UnusedAssetFinder
             return item;
         }
 
-        /// <summary>Bytes taken by a texture of this size and format with the given number of mip levels.</summary>
+        // Bytes taken by a texture of this size and format with the given number of mip levels.
         public static long VideoMemory(int width, int height, int mipCount, GraphicsFormat format)
         {
             if (format == GraphicsFormat.None) return 0;
