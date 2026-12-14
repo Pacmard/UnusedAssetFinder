@@ -10,7 +10,7 @@
 
 > [!WARNING]
 > **This project was written with very heavy AI assistance** (Claude). The author
-> does not vouch for the quality of the code and made the tool purely for their own needs, so
+> does not vouch for the quality of the code and made the tool based off their own needs, so
 > support is not guaranteed.
 >
 > - **AI wrote code and text, nothing else.** There are no models, textures, images or any
@@ -31,11 +31,11 @@ Editor tools for cleaning up Unity projects that have piled up imported assets
 (Booth packages, shader libraries, old avatar versions):
 
 - **Unused Assets** — finds asset files that nothing uses and moves them out of the project,
-  into a backup folder they can be restored from;
+  into a backup folder they can be restored or deleted from;
 - **Duplicate Files** — lists files with identical contents;
 - **Texture Report** — shows which textures take the most video memory and disk space.
 
-Works in Unity **2022.3** (VRChat) and **Unity 6**. No dependency on VRChat SDK, VRCFury or
+Works in Unity **2022.3** and **Unity 6**. No dependency on VRChat SDK, VRCFury or
 Modular Avatar: their components are read like any other.
 
 Interface languages: English, Русский, 日本語, 简体中文, 한국어, Deutsch, Español, Português.
